@@ -184,8 +184,9 @@
                                 <input class="form-check-input me-3 mt-4" type="checkbox"
                                        th:data-cart-id="${item.id}"
                                        th:checked="${item.selected == 1}">
-                                <img th:src="${item.mainImage ?: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=pet%20product%20photo&image_size=square'}"
-                                     class="cart-item-img me-3" th:alt="${item.name}">
+                                <img th:src="${item.mainImage ?: '/images/product-placeholder.svg'}"
+                                     class="cart-item-img me-3" th:alt="${item.name}"
+                                     th:onerror="this.src='/images/product-placeholder.svg'">
                                 <div class="flex-grow-1">
                                     <div class="d-flex justify-content-between">
                                         <h6 class="fw-bold">

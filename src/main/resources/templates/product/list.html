@@ -102,9 +102,10 @@
                             <div class="card product-card h-100">
                                 <div class="position-relative overflow-hidden" style="height: 200px;">
                                     <a th:href="@{/products/{id}(id=${product.id})}">
-                                        <img th:src="${product.mainImage ?: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=pet%20product%20photo&image_size=square'}" 
+                                        <img th:src="${product.mainImage ?: '/images/product-placeholder.svg'}" 
                                              class="card-img-top" style="height: 200px; object-fit: cover;"
-                                             th:alt="${product.name}">
+                                             th:alt="${product.name}"
+                                             th:onerror="this.src='/images/product-placeholder.svg'">
                                     </a>
                                     <span class="product-badge badge-hot" th:if="${product.isHot == 1}">热销</span>
                                     <span class="product-badge badge-new" th:if="${product.isNew == 1}" 

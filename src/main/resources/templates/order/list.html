@@ -156,8 +156,9 @@
                     
                     <div class="order-body" th:if="${orderDetail != null}">
                         <div class="order-item" th:each="item : ${orderDetail.items}">
-                            <img th:src="${item.productImage ?: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=pet%20product%20photo&image_size=square'}"
-                                 class="order-item-img me-3" th:alt="${item.productName}">
+                            <img th:src="${item.productImage ?: '/images/product-placeholder.svg'}"
+                                 class="order-item-img me-3" th:alt="${item.productName}"
+                                 th:onerror="this.src='/images/product-placeholder.svg'">
                             <div class="flex-grow-1">
                                 <h6 class="fw-bold mb-1" th:text="${item.productName}">商品名称</h6>
                                 <div class="text-muted small">

@@ -172,11 +172,13 @@
                 <div class="col-md-6">
                     <div class="product-gallery">
                         <img id="mainImage" class="main-image" 
-                             th:src="${productDetail.product.mainImage ?: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=pet%20product%20photo&image_size=square'}"
-                             th:alt="${productDetail.product.name}">
+                             th:src="${productDetail.product.mainImage ?: '/images/product-placeholder.svg'}"
+                             th:alt="${productDetail.product.name}"
+                             th:onerror="this.src='/images/product-placeholder.svg'">
                         <div class="thumbnail-list">
                             <img class="thumbnail active" 
-                                 th:src="${productDetail.product.mainImage ?: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=pet%20product%20photo&image_size=square'}">
+                                 th:src="${productDetail.product.mainImage ?: '/images/product-placeholder.svg'}"
+                                 th:onerror="this.src='/images/product-placeholder.svg'">
                         </div>
                     </div>
                 </div>
@@ -239,10 +241,11 @@
                     <div class="quantity-selector mt-4">
                         <label class="fw-bold mb-0">数量</label>
                         <div class="quantity-input-group">
-                            <button class="quantity-btn quantity-decrease" type="button">-</button>
+                            <button id="qty-decrease" class="quantity-btn" type="button">-</button>
                             <input type="number" id="quantity-input" class="quantity-input" value="1" min="1" 
-                                   th:max="${productDetail.product.stock}">
-                            <button class="quantity-btn quantity-increase" type="button">+</button>
+                                   th:max="${productDetail.product.stock}"
+                                   th:data-stock="${productDetail.product.stock}">
+                            <button id="qty-increase" class="quantity-btn" type="button">+</button>
                         </div>
                         <span class="stock-info" th:text="'库存' + ${productDetail.product.stock} + '件'">库存</span>
                     </div>
@@ -253,7 +256,8 @@
                                 th:disabled="${productDetail.product.stock <= 0}">
                             <i class="bi bi-cart-plus"></i> 加入购物车
                         </button>
-                        <button class="btn btn-primary btn-lg"
+                        <button id="buy-now-btn" class="btn btn-primary btn-lg"
+                                th:data-product-id="${productDetail.product.id}"
                                 th:disabled="${productDetail.product.stock <= 0}">
                             <i class="bi bi-lightning"></i> 立即购买
                         </button>
@@ -364,35 +368,137 @@
         
         <script th:inline="javascript">
             $(document).ready(function() {
+                const $qtyInput = $('#quantity-input');
+                const stock = parseInt($qtyInput.data('stock')) || 0;
+                const minQty = parseInt($qtyInput.attr('min')) || 1;
+                
+                function validateQuantity(val) {
+                    let qty = parseInt(val);
+                    if (isNaN(qty) || qty < minQty) {
+                        qty = minQty;
+                    }
+                    if (qty > stock) {
+                        qty = stock;
+                        showToast('库存不足，最多只能购买 ' + stock + ' 件', 'error');
+                    }
+                    return qty;
+                }
+                
+                $qtyInput.on('input blur', function() {
+                    const newVal = validateQuantity($(this).val());
+                    $(this).val(newVal);
+                });
+                
+                $qtyInput.on('keydown', function(e) {
+                    if (e.key === 'Enter' || e.key === 'Tab') {
+                        return true;
+                    }
+                    const allowedKeys = ['Backspace', 'Delete', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'];
+                    if (allowedKeys.includes(e.key)) {
+                        return true;
+                    }
+                    if (!/^[0-9]$/.test(e.key)) {
+                        e.preventDefault();
+                        return false;
+                    }
+                });
+                
+                $('#qty-decrease').click(function() {
+                    let currentVal = parseInt($qtyInput.val()) || minQty;
+                    if (currentVal > minQty) {
+                        $qtyInput.val(currentVal - 1);
+                    }
+                });
+                
+                $('#qty-increase').click(function() {
+                    let currentVal = parseInt($qtyInput.val()) || minQty;
+                    if (currentVal < stock) {
+                        $qtyInput.val(currentVal + 1);
+                    } else if (stock > 0) {
+                        showToast('库存不足，最多只能购买 ' + stock + ' 件', 'error');
+                    }
+                });
+                
+                function addToCartCallback(result) {
+                    if (result.success) {
+                        showToast(result.message, 'success');
+                        const badge = $('.cart-badge');
+                        badge.text(result.cartCount);
+                        if (result.cartCount > 0) {
+                            badge.show();
+                        }
+                        return true;
+                    } else {
+                        if (result.message.includes('登录')) {
+                            window.location.href = '/login';
+                        } else {
+                            showToast(result.message, 'error');
+                        }
+                        return false;
+                    }
+                }
+                
                 $('#add-to-cart-btn').click(function() {
                     const productId = $(this).data('product-id');
-                    const quantity = $('#quantity-input').val() || 1;
+                    const quantity = validateQuantity($qtyInput.val());
+                    $qtyInput.val(quantity);
+                    
+                    if (quantity < 1) {
+                        showToast('请输入有效数量', 'error');
+                        return;
+                    }
+                    
+                    if (stock < 1) {
+                        showToast('商品库存不足', 'error');
+                        return;
+                    }
                     
                     $.ajax({
                         url: '/cart/add',
                         method: 'POST',
-                        data: { productId: productId, quantity: parseInt(quantity) },
-                        success: function(result) {
-                            if (result.success) {
-                                showToast(result.message, 'success');
-                                const badge = $('.cart-badge');
-                                badge.text(result.cartCount);
-                                if (result.cartCount > 0) {
-                                    badge.show();
-                                }
+                        data: { productId: productId, quantity: quantity },
+                        success: addToCartCallback,
+                        error: function(xhr) {
+                            if (xhr.status === 401) {
+                                window.location.href = '/login';
                             } else {
-                                if (result.message.includes('登录')) {
-                                    window.location.href = '/login';
-                                } else {
-                                    showToast(result.message, 'error');
-                                }
+                                showToast('添加失败，请稍后重试', 'error');
+                            }
+                        }
+                    });
+                });
+                
+                $('#buy-now-btn').click(function() {
+                    const productId = $(this).data('product-id');
+                    const quantity = validateQuantity($qtyInput.val());
+                    $qtyInput.val(quantity);
+                    
+                    if (quantity < 1) {
+                        showToast('请输入有效数量', 'error');
+                        return;
+                    }
+                    
+                    if (stock < 1) {
+                        showToast('商品库存不足', 'error');
+                        return;
+                    }
+                    
+                    $.ajax({
+                        url: '/cart/add',
+                        method: 'POST',
+                        data: { productId: productId, quantity: quantity },
+                        success: function(result) {
+                            if (addToCartCallback(result)) {
+                                setTimeout(function() {
+                                    window.location.href = '/cart';
+                                }, 500);
                             }
                         },
                         error: function(xhr) {
                             if (xhr.status === 401) {
                                 window.location.href = '/login';
                             } else {
-                                showToast('添加失败，请稍后重试', 'error');
+                                showToast('操作失败，请稍后重试', 'error');
                             }
                         }
                     });
