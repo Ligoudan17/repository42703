@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{fragments/layout}">
+<head>
+    <meta charset="UTF-8">
+    <title>用户注册 - 宠物购物商城</title>
+    <style>
+        .register-card {
+            max-width: 500px;
+            margin: 0 auto;
+            border: none;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            border-radius: 20px;
+            overflow: hidden;
+        }
+        
+        .register-header {
+            background: linear-gradient(135deg, var(--primary-color), #ff8e8e);
+            padding: 2.5rem;
+            text-align: center;
+            color: white;
+        }
+        
+        .register-body {
+            padding: 2.5rem;
+        }
+        
+        .form-floating {
+            margin-bottom: 1rem;
+        }
+        
+        .form-control:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.25rem rgba(255, 107, 107, 0.25);
+        }
+        
+        .btn-register {
+            width: 100%;
+            padding: 12px;
+            border-radius: 25px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, var(--primary-color), #ff8e8e);
+            border: none;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-register:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(255, 107, 107, 0.4);
+        }
+        
+        .paw-icon-register {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            animation: bounce 2s infinite;
+        }
+        
+        .password-strength {
+            display: flex;
+            gap: 5px;
+            margin-top: 5px;
+        }
+        
+        .strength-bar {
+            height: 4px;
+            flex: 1;
+            background: #eee;
+            border-radius: 2px;
+            transition: background 0.3s ease;
+        }
+        
+        .strength-bar.active {
+            background: var(--primary-color);
+        }
+        
+        .valid-feedback {
+            display: none;
+            color: #198754;
+            font-size: 0.875rem;
+        }
+        
+        .valid-feedback.show {
+            display: block;
+        }
+        
+        .input-group .form-control {
+            border-right: none;
+        }
+        
+        .input-group .btn-outline-secondary {
+            border-left: none;
+        }
+    </style>
+</head>
+<body>
+    <div layout:fragment="content">
+        <div class="container py-5">
+            <div class="card register-card">
+                <div class="register-header">
+                    <i class="bi bi-heart-fill paw-icon-register"></i>
+                    <h3 class="fw-bold">用户注册</h3>
+                    <p class="mb-0 opacity-75">加入宠物购物商城，开启爱宠美好生活</p>
+                </div>
+                
+                <div class="register-body">
+                    <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show">
+                        <i class="bi bi-exclamation-triangle me-2"></i>
+                        <span th:text="${errorMessage}">错误信息</span>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                    
+                    <form id="registerForm" th:action="@{/register}" method="post">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input type="text" class="form-control" id="username" name="username" 
+                                           placeholder="用户名" required minlength="4" maxlength="20">
+                                    <label for="username"><i class="bi bi-person me-1"></i> 用户名</label>
+                                    <small class="text-muted">4-20个字符，支持字母数字下划线</small>
+                                    <div id="usernameFeedback" class="valid-feedback"></div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input type="email" class="form-control" id="email" name="email" 
+                                           placeholder="邮箱" required>
+                                    <label for="email"><i class="bi bi-envelope me-1"></i> 邮箱</label>
+                                    <small class="text-muted">用于找回密码和接收订单通知</small>
+                                    <div id="emailFeedback" class="valid-feedback"></div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-floating">
+                            <input type="password" class="form-control" id="password" name="password" 
+                                   placeholder="密码" required minlength="6">
+                            <label for="password"><i class="bi bi-lock me-1"></i> 密码</label>
+                            <small class="text-muted">至少6个字符，建议包含字母和数字</small>
+                            <div class="password-strength">
+                                <div class="strength-bar"></div>
+                                <div class="strength-bar"></div>
+                                <div class="strength-bar"></div>
+                                <div class="strength-bar"></div>
+                                <div class="strength-bar"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-floating">
+                            <input type="password" class="form-control" id="confirmPassword" name="confirmPassword" 
+                                   placeholder="确认密码" required>
+                            <label for="confirmPassword"><i class="bi bi-lock-fill me-1"></i> 确认密码</label>
+                            <small class="text-muted">请再次输入密码</small>
+                            <div id="confirmPasswordFeedback" class="valid-feedback"></div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input type="tel" class="form-control" id="phone" name="phone" 
+                                           placeholder="手机号码">
+                                    <label for="phone"><i class="bi bi-telephone me-1"></i> 手机号码</label>
+                                    <small class="text-muted">选填，用于接收物流短信</small>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input type="text" class="form-control" id="realName" name="realName" 
+                                           placeholder="真实姓名">
+                                    <label for="realName"><i class="bi bi-person-fill me-1"></i> 真实姓名</label>
+                                    <small class="text-muted">选填，用于配送收货</small>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-floating mb-3">
+                            <textarea class="form-control" id="address" name="address" 
+                                      placeholder="收货地址" style="height: 80px;"></textarea>
+                            <label for="address"><i class="bi bi-geo-alt me-1"></i> 收货地址</label>
+                            <small class="text-muted">选填，可后续在个人中心完善</small>
+                        </div>
+                        
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" id="agreement" required>
+                            <label class="form-check-label text-muted small" for="agreement">
+                                我已阅读并同意
+                                <a href="#" style="color: var(--primary-color);">《用户服务协议》</a>
+                                和
+                                <a href="#" style="color: var(--primary-color);">《隐私政策》</a>
+                            </label>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-register text-white">
+                            <i class="bi bi-person-plus me-2"></i> 立即注册
+                        </button>
+                    </form>
+                    
+                    <div class="text-center mt-4">
+                        <span class="text-muted">已有账号？</span>
+                        <a th:href="@{/login}" class="text-decoration-none fw-bold" style="color: var(--primary-color);">
+                            立即登录 <i class="bi bi-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <script>
+            $(document).ready(function() {
+                $('#username').on('blur', function() {
+                    const username = $(this).val();
+                    if (username.length >= 4) {
+                        $.get('/check-username', { username: username }, function(result) {
+                            const feedback = $('#usernameFeedback');
+                            if (result.exists) {
+                                feedback.text('用户名已存在').removeClass('show text-success').addClass('show text-danger');
+                            } else {
+                                feedback.text('用户名可用').removeClass('show text-danger').addClass('show text-success');
+                            }
+                        });
+                    }
+                });
+                
+                $('#email').on('blur', function() {
+                    const email = $(this).val();
+                    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                    if (emailRegex.test(email)) {
+                        $.get('/check-email', { email: email }, function(result) {
+                            const feedback = $('#emailFeedback');
+                            if (result.exists) {
+                                feedback.text('邮箱已被注册').removeClass('show text-success').addClass('show text-danger');
+                            } else {
+                                feedback.text('邮箱可用').removeClass('show text-danger').addClass('show text-success');
+                            }
+                        });
+                    }
+                });
+                
+                $('#password').on('input', function() {
+                    const password = $(this).val();
+                    let strength = 0;
+                    
+                    if (password.length >= 6) strength++;
+                    if (password.length >= 10) strength++;
+                    if (/[a-z]/.test(password) && /[A-Z]/.test(password)) strength++;
+                    if (/\d/.test(password)) strength++;
+                    if (/[^a-zA-Z0-9]/.test(password)) strength++;
+                    
+                    const bars = $('.strength-bar');
+                    bars.removeClass('active');
+                    for (let i = 0; i < strength; i++) {
+                        bars.eq(i).addClass('active');
+                    }
+                    
+                    checkConfirmPassword();
+                });
+                
+                $('#confirmPassword').on('input', checkConfirmPassword);
+                
+                function checkConfirmPassword() {
+                    const password = $('#password').val();
+                    const confirmPassword = $('#confirmPassword').val();
+                    const feedback = $('#confirmPasswordFeedback');
+                    
+                    if (confirmPassword.length > 0) {
+                        if (password === confirmPassword) {
+                            feedback.text('两次密码一致').removeClass('show text-danger').addClass('show text-success');
+                        } else {
+                            feedback.text('两次密码不一致').removeClass('show text-success').addClass('show text-danger');
+                        }
+                    }
+                }
+            });
+        </script>
+    </div>
+</body>
+</html>

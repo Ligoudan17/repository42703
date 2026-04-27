@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{fragments/layout}">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${productDetail.product.name} + ' - 宠物购物商城'">商品详情</title>
+    <style>
+        .product-gallery {
+            position: sticky;
+            top: 100px;
+        }
+        
+        .main-image {
+            width: 100%;
+            height: 400px;
+            object-fit: contain;
+            border-radius: 12px;
+            background: #f8f9fa;
+        }
+        
+        .thumbnail-list {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .thumbnail {
+            width: 70px;
+            height: 70px;
+            object-fit: cover;
+            border: 2px solid transparent;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .thumbnail:hover, .thumbnail.active {
+            border-color: var(--primary-color);
+        }
+        
+        .price-section {
+            background: #fff5f5;
+            padding: 20px;
+            border-radius: 12px;
+            margin: 20px 0;
+        }
+        
+        .current-price {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+        
+        .original-price {
+            color: #999;
+            text-decoration: line-through;
+            font-size: 1.1rem;
+            margin-left: 10px;
+        }
+        
+        .quantity-selector {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .quantity-input-group {
+            display: flex;
+            align-items: center;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        .quantity-btn {
+            width: 40px;
+            height: 40px;
+            border: none;
+            background: #f8f9fa;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+        
+        .quantity-btn:hover {
+            background: #e9ecef;
+        }
+        
+        .quantity-input {
+            width: 60px;
+            height: 40px;
+            border: none;
+            text-align: center;
+            font-size: 1.1rem;
+            font-weight: bold;
+        }
+        
+        .stock-info {
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        .action-btns {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+        }
+        
+        .action-btns .btn {
+            padding: 12px 40px;
+            font-size: 1.1rem;
+            border-radius: 25px;
+        }
+        
+        .review-card {
+            border-bottom: 1px solid #eee;
+            padding: 20px 0;
+        }
+        
+        .review-card:last-child {
+            border-bottom: none;
+        }
+        
+        .review-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+        
+        .rating-stars {
+            color: #ffc107;
+        }
+        
+        .spec-table {
+            width: 100%;
+        }
+        
+        .spec-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .spec-table td:first-child {
+            width: 120px;
+            color: #666;
+            background: #fafafa;
+        }
+    </style>
+</head>
+<body>
+    <div layout:fragment="content">
+        <div class="container my-4">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a th:href="@{/}">首页</a></li>
+                    <li class="breadcrumb-item"><a th:href="@{/products}">全部商品</a></li>
+                    <li class="breadcrumb-item active" aria-current="page" 
+                        th:text="${productDetail.product.name}">商品名称</li>
+                </ol>
+            </nav>
+        </div>
+        
+        <div class="container mb-5">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="product-gallery">
+                        <img id="mainImage" class="main-image" 
+                             th:src="${productDetail.product.mainImage ?: '/images/product-placeholder.svg'}"
+                             th:alt="${productDetail.product.name}"
+                             th:onerror="this.src='/images/product-placeholder.svg'">
+                        <div class="thumbnail-list">
+                            <img class="thumbnail active" 
+                                 th:src="${productDetail.product.mainImage ?: '/images/product-placeholder.svg'}"
+                                 th:onerror="this.src='/images/product-placeholder.svg'">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <h2 class="fw-bold mb-3" th:text="${productDetail.product.name}">商品名称</h2>
+                    <p class="text-muted mb-4" th:text="${productDetail.product.subtitle}">商品副标题</p>
+                    
+                    <div class="price-section">
+                        <div class="d-flex align-items-end">
+                            <span class="current-price" th:text="'¥' + ${productDetail.product.showPrice}">¥0</span>
+                            <span class="original-price" th:if="${productDetail.product.promotionPrice != null}"
+                                  th:text="'¥' + ${productDetail.product.price}">¥0</span>
+                        </div>
+                        <div class="mt-2" th:if="${productDetail.product.promotionPrice != null}">
+                            <span class="badge bg-danger">限时折扣</span>
+                            <span class="text-muted ms-2" th:text="'原价¥' + ${productDetail.product.price} + '，立省¥' + (${productDetail.product.price} - ${productDetail.product.promotionPrice})">优惠信息</span>
+                        </div>
+                        <div class="mt-3 d-flex gap-3">
+                            <div>
+                                <i class="bi bi-person-check text-success"></i>
+                                <small class="text-muted">累计销量</small>
+                                <strong th:text="${productDetail.product.sales}">0</strong>
+                            </div>
+                            <div>
+                                <i class="bi bi-star text-warning"></i>
+                                <small class="text-muted">用户评分</small>
+                                <strong th:text="${#numbers.formatDecimal(productDetail.avgRating, 1, 1)}">0</strong>
+                            </div>
+                            <div>
+                                <i class="bi bi-chat-square text-info"></i>
+                                <small class="text-muted">用户评价</small>
+                                <strong th:text="${productDetail.reviewCount}">0</strong>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <table class="spec-table">
+                        <tr>
+                            <td>品牌</td>
+                            <td th:text="${productDetail.product.brand ?: '未填写'}">-</td>
+                        </tr>
+                        <tr>
+                            <td>规格</td>
+                            <td th:text="${productDetail.product.spec ?: '未填写'}">-</td>
+                        </tr>
+                        <tr>
+                            <td>单位</td>
+                            <td th:text="${productDetail.product.unit ?: '件'}">-</td>
+                        </tr>
+                        <tr>
+                            <td>库存</td>
+                            <td>
+                                <span th:class="${productDetail.product.stock > 0 ? 'text-success' : 'text-danger'}"
+                                      th:text="${productDetail.product.stock > 0 ? productDetail.product.stock + '件' : '暂时缺货'}">库存</span>
+                            </td>
+                        </tr>
+                    </table>
+                    
+                    <div class="quantity-selector mt-4">
+                        <label class="fw-bold mb-0">数量</label>
+                        <div class="quantity-input-group">
+                            <button id="qty-decrease" class="quantity-btn" type="button">-</button>
+                            <input type="number" id="quantity-input" class="quantity-input" value="1" min="1" 
+                                   th:max="${productDetail.product.stock}"
+                                   th:data-stock="${productDetail.product.stock}">
+                            <button id="qty-increase" class="quantity-btn" type="button">+</button>
+                        </div>
+                        <span class="stock-info" th:text="'库存' + ${productDetail.product.stock} + '件'">库存</span>
+                    </div>
+                    
+                    <div class="action-btns">
+                        <button id="add-to-cart-btn" class="btn btn-outline-primary btn-lg"
+                                th:data-product-id="${productDetail.product.id}"
+                                th:disabled="${productDetail.product.stock <= 0}">
+                            <i class="bi bi-cart-plus"></i> 加入购物车
+                        </button>
+                        <button id="buy-now-btn" class="btn btn-primary btn-lg"
+                                th:data-product-id="${productDetail.product.id}"
+                                th:disabled="${productDetail.product.stock <= 0}">
+                            <i class="bi bi-lightning"></i> 立即购买
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="container mb-5">
+            <ul class="nav nav-tabs mb-4" id="productTabs">
+                <li class="nav-item">
+                    <a class="nav-link active" data-bs-toggle="tab" href="#detail">商品详情</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" data-bs-toggle="tab" href="#reviews">用户评价</a>
+                </li>
+            </ul>
+            
+            <div class="tab-content">
+                <div class="tab-pane fade show active" id="detail">
+                    <div class="card p-4">
+                        <div th:text="${productDetail.product.detail}" 
+                             th:unless="${productDetail.product.detail == null}">
+                            <h4 class="mb-3">产品特点</h4>
+                            <p class="text-muted">暂无详细描述...</p>
+                        </div>
+                        <div th:if="${productDetail.product.detail == null}">
+                            <h4 class="mb-3">产品特点</h4>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <div class="d-flex align-items-start">
+                                        <i class="bi bi-check-circle-fill text-success me-2 mt-1"></i>
+                                        <div>
+                                            <strong>优质原料</strong>
+                                            <p class="text-muted small mb-0">精选优质食材，确保宠物健康成长</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <div class="d-flex align-items-start">
+                                        <i class="bi bi-check-circle-fill text-success me-2 mt-1"></i>
+                                        <div>
+                                            <strong>营养均衡</strong>
+                                            <p class="text-muted small mb-0">科学配方，满足宠物日常营养需求</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="tab-pane fade" id="reviews">
+                    <div class="card p-4">
+                        <div class="row mb-4 pb-4 border-bottom">
+                            <div class="col-md-3 text-center">
+                                <div class="display-4 fw-bold" style="color: var(--primary-color);"
+                                     th:text="${#numbers.formatDecimal(productDetail.avgRating, 1, 1)}">0</div>
+                                <div class="rating-stars">
+                                    <i class="bi" th:class="${productDetail.avgRating >= 1 ? 'bi-star-fill' : 'bi-star'}"></i>
+                                    <i class="bi" th:class="${productDetail.avgRating >= 2 ? 'bi-star-fill' : 'bi-star'}"></i>
+                                    <i class="bi" th:class="${productDetail.avgRating >= 3 ? 'bi-star-fill' : 'bi-star'}"></i>
+                                    <i class="bi" th:class="${productDetail.avgRating >= 4 ? 'bi-star-fill' : 'bi-star'}"></i>
+                                    <i class="bi" th:class="${productDetail.avgRating >= 5 ? 'bi-star-fill' : 'bi-star'}"></i>
+                                </div>
+                                <div class="text-muted mt-2" th:text="${productDetail.reviewCount} + ' 条评价'">0 条评价</div>
+                            </div>
+                        </div>
+                        
+                        <div th:if="${productDetail.reviews != null and !productDetail.reviews.isEmpty()}">
+                            <div class="review-card" th:each="review : ${productDetail.reviews}">
+                                <div class="d-flex">
+                                    <div class="review-avatar" th:text="${#strings.substring(review.userName != null ? review.userName : '用', 0, 1)}">用</div>
+                                    <div class="flex-grow-1 ms-3">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <div>
+                                                <strong th:text="${review.userName != null ? review.userName : '匿名用户'}">用户名</strong>
+                                                <span class="ms-2 rating-stars">
+                                                    <i class="bi bi-star-fill" th:each="i : ${#numbers.sequence(1, review.rating)}"></i>
+                                                    <i class="bi bi-star" th:each="i : ${#numbers.sequence(review.rating + 1, 5)}"></i>
+                                                </span>
+                                            </div>
+                                            <small class="text-muted" th:text="${#temporals.format(review.createTime, 'yyyy-MM-dd')}">日期</small>
+                                        </div>
+                                        <p class="mt-2 mb-0" th:text="${review.content}">评价内容</p>
+                                        <div th:if="${review.images != null}" class="mt-2">
+                                            <img class="img-thumbnail" style="width: 80px; height: 80px; object-fit: cover;"
+                                                 th:src="${review.images.split(',')[0]}">
+                                        </div>
+                                        <div th:if="${review.reply != null}" class="mt-2 p-2 bg-light rounded">
+                                            <small class="text-primary"><strong>商家回复：</strong></small>
+                                            <p class="mb-0 text-muted small" th:text="${review.reply}">回复内容</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="text-center py-5" th:if="${productDetail.reviews == null or productDetail.reviews.isEmpty()}">
+                            <i class="bi bi-chat-square-text display-1 text-muted"></i>
+                            <h4 class="mt-3 text-muted">暂无评价</h4>
+                            <p class="text-muted">快来成为第一个评价的人吧！</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <script th:inline="javascript">
+            $(document).ready(function() {
+                const $qtyInput = $('#quantity-input');
+                const stock = parseInt($qtyInput.data('stock')) || 0;
+                const minQty = parseInt($qtyInput.attr('min')) || 1;
+                
+                function validateQuantity(val) {
+                    let qty = parseInt(val);
+                    if (isNaN(qty) || qty < minQty) {
+                        qty = minQty;
+                    }
+                    if (qty > stock) {
+                        qty = stock;
+                        showToast('库存不足，最多只能购买 ' + stock + ' 件', 'error');
+                    }
+                    return qty;
+                }
+                
+                $qtyInput.on('input blur', function() {
+                    const newVal = validateQuantity($(this).val());
+                    $(this).val(newVal);
+                });
+                
+                $qtyInput.on('keydown', function(e) {
+                    if (e.key === 'Enter' || e.key === 'Tab') {
+                        return true;
+                    }
+                    const allowedKeys = ['Backspace', 'Delete', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'];
+                    if (allowedKeys.includes(e.key)) {
+                        return true;
+                    }
+                    if (!/^[0-9]$/.test(e.key)) {
+                        e.preventDefault();
+                        return false;
+                    }
+                });
+                
+                $('#qty-decrease').click(function() {
+                    let currentVal = parseInt($qtyInput.val()) || minQty;
+                    if (currentVal > minQty) {
+                        $qtyInput.val(currentVal - 1);
+                    }
+                });
+                
+                $('#qty-increase').click(function() {
+                    let currentVal = parseInt($qtyInput.val()) || minQty;
+                    if (currentVal < stock) {
+                        $qtyInput.val(currentVal + 1);
+                    } else if (stock > 0) {
+                        showToast('库存不足，最多只能购买 ' + stock + ' 件', 'error');
+                    }
+                });
+                
+                function addToCartCallback(result) {
+                    if (result.success) {
+                        showToast(result.message, 'success');
+                        const badge = $('.cart-badge');
+                        badge.text(result.cartCount);
+                        if (result.cartCount > 0) {
+                            badge.show();
+                        }
+                        return true;
+                    } else {
+                        if (result.message.includes('登录')) {
+                            window.location.href = '/login';
+                        } else {
+                            showToast(result.message, 'error');
+                        }
+                        return false;
+                    }
+                }
+                
+                $('#add-to-cart-btn').click(function() {
+                    const productId = $(this).data('product-id');
+                    const quantity = validateQuantity($qtyInput.val());
+                    $qtyInput.val(quantity);
+                    
+                    if (quantity < 1) {
+                        showToast('请输入有效数量', 'error');
+                        return;
+                    }
+                    
+                    if (stock < 1) {
+                        showToast('商品库存不足', 'error');
+                        return;
+                    }
+                    
+                    $.ajax({
+                        url: '/cart/add',
+                        method: 'POST',
+                        data: { productId: productId, quantity: quantity },
+                        success: addToCartCallback,
+                        error: function(xhr) {
+                            if (xhr.status === 401) {
+                                window.location.href = '/login';
+                            } else {
+                                showToast('添加失败，请稍后重试', 'error');
+                            }
+                        }
+                    });
+                });
+                
+                $('#buy-now-btn').click(function() {
+                    const productId = $(this).data('product-id');
+                    const quantity = validateQuantity($qtyInput.val());
+                    $qtyInput.val(quantity);
+                    
+                    if (quantity < 1) {
+                        showToast('请输入有效数量', 'error');
+                        return;
+                    }
+                    
+                    if (stock < 1) {
+                        showToast('商品库存不足', 'error');
+                        return;
+                    }
+                    
+                    $.ajax({
+                        url: '/cart/add',
+                        method: 'POST',
+                        data: { productId: productId, quantity: quantity },
+                        success: function(result) {
+                            if (addToCartCallback(result)) {
+                                setTimeout(function() {
+                                    window.location.href = '/cart';
+                                }, 500);
+                            }
+                        },
+                        error: function(xhr) {
+                            if (xhr.status === 401) {
+                                window.location.href = '/login';
+                            } else {
+                                showToast('操作失败，请稍后重试', 'error');
+                            }
+                        }
+                    });
+                });
+            });
+        </script>
+    </div>
+</body>
+</html>
