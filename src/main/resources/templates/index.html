@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{fragments/layout}">
+<head>
+    <meta charset="UTF-8">
+    <title>首页 - 宠物购物商城</title>
+    <style>
+        .hero-section {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            padding: 4rem 0;
+            border-radius: 20px;
+            margin-bottom: 3rem;
+        }
+        
+        .hero-image {
+            max-height: 300px;
+            object-fit: contain;
+        }
+        
+        .feature-section {
+            padding: 3rem 0;
+            background: var(--light-color);
+            border-radius: 20px;
+            margin: 3rem 0;
+        }
+        
+        .feature-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            font-size: 1.5rem;
+        }
+        
+        .category-card {
+            text-align: center;
+            padding: 2rem 1rem;
+            border-radius: 15px;
+            background: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .category-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        }
+        
+        .category-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+        
+        .product-badge {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            padding: 0.25rem 0.75rem;
+            border-radius: 15px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            z-index: 10;
+        }
+        
+        .badge-hot { background: var(--primary-color); color: white; }
+        .badge-new { background: var(--secondary-color); color: white; }
+    </style>
+</head>
+<body>
+    <div layout:fragment="content">
+        <section class="hero-section">
+            <div class="container">
+                <div class="row align-items-center">
+                    <div class="col-md-6">
+                        <h1 class="display-4 fw-bold mb-4" style="color: var(--dark-color);">
+                            爱宠生活，<br>从此刻开始
+                        </h1>
+                        <p class="lead mb-4" style="color: #666;">
+                            为您的爱宠提供最优质的食品、玩具和日用品。<br>
+                            让每一只毛孩子都能享受幸福快乐的生活！
+                        </p>
+                        <a th:href="@{/products}" class="btn btn-primary btn-lg px-5">
+                            立即选购 <i class="bi bi-arrow-right ms-2"></i>
+                        </a>
+                    </div>
+                    <div class="col-md-6 text-center">
+                        <img th:src="@{/images/hero-pets.svg}" 
+                             class="hero-image" alt="可爱宠物"
+                             onerror="this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MDAiIGhlaWdodD0iMzAwIiB2aWV3Qm94PSIwIDAgNDAwIDMwMCI+PHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSIzMDAiIGZpbGw9IiNmZmVlYzIiLz48dGV4dCB4PSIyMDAiIHk9IjE2MCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjgwIiBmaWxsPSIjZmY2YjZiIj7wn5Ss4pyJ8J+UrOKcifCflK3inJ/wn5Ss4pyJPC90ZXh0Pjx0ZXh0IHg9IjIwMCIgeT0iMjQwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iMjQiIGZpbGw9IiM2NjYiPuWFieWwj+eUqOaIt+WNs+WwseWKoTwvdGV4dD48L3N2Zz4='">
+                </div>
+            </div>
+        </section>
+        
+        <section class="feature-section">
+            <div class="container">
+                <div class="row">
+                    <div class="col-md-3 text-center">
+                        <div class="feature-icon" style="background: #ffeaa7;">
+                            <i class="bi bi-truck" style="color: #fdcb6e;"></i>
+                        </div>
+                        <h5 class="fw-bold">免费配送</h5>
+                        <p class="text-muted small">满99元免运费</p>
+                    </div>
+                    <div class="col-md-3 text-center">
+                        <div class="feature-icon" style="background: #fab1a0;">
+                            <i class="bi bi-shield-check" style="color: #e17055;"></i>
+                        </div>
+                        <h5 class="fw-bold">正品保障</h5>
+                        <p class="text-muted small">100%正品授权</p>
+                    </div>
+                    <div class="col-md-3 text-center">
+                        <div class="feature-icon" style="background: #81ecec;">
+                            <i class="bi bi-arrow-counterclockwise" style="color: #00b894;"></i>
+                        </div>
+                        <h5 class="fw-bold">7天无理由</h5>
+                        <p class="text-muted small">退换无忧</p>
+                    </div>
+                    <div class="col-md-3 text-center">
+                        <div class="feature-icon" style="background: #a29bfe;">
+                            <i class="bi bi-headset" style="color: #6c5ce7;"></i>
+                        </div>
+                        <h5 class="fw-bold">专业客服</h5>
+                        <p class="text-muted small">24小时在线服务</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <section class="container mb-5">
+            <div class="row align-items-center mb-4">
+                <div class="col">
+                    <h2 class="section-title mb-0">热门分类</h2>
+                </div>
+                <div class="col text-end">
+                    <a th:href="@{/products}" class="text-decoration-none" style="color: var(--primary-color);">
+                        查看全部 <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+            
+            <div class="row g-4" th:if="${categoryTree != null}">
+                <div class="col-6 col-md-3" th:each="category : ${categoryTree}">
+                    <div class="category-card" onclick="window.location.href='/products?categoryId=' + [[${category.id}]]">
+                        <div class="category-icon">
+                            <i th:if="${category.name.contains('狗')}" class="bi bi-dog" style="color: #e74c3c;"></i>
+                            <i th:if="${category.name.contains('猫')}" class="bi bi-cat" style="color: #9b59b6;"></i>
+                            <i th:if="${category.name.contains('小宠')}" class="bi bi-emoji-heart-eyes" style="color: #f39c12;"></i>
+                            <i th:if="${category.name.contains('食品')}" class="bi bi-basket3" style="color: #27ae60;"></i>
+                            <i th:if="${category.name.contains('玩具')}" class="bi bi-dice-5" style="color: #3498db;"></i>
+                            <i th:if="${category.name.contains('医疗')}" class="bi bi-heart-pulse" style="color: #e91e63;"></i>
+                        </div>
+                        <h5 class="fw-bold" th:text="${category.name}">分类名称</h5>
+                        <small class="text-muted" th:text="${#lists.size(category.children) + ' 个子分类'}">0 个子分类</small>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <section class="container mb-5">
+            <div class="row align-items-center mb-4">
+                <div class="col">
+                    <h2 class="section-title mb-0"><i class="bi bi-fire text-danger"></i> 热销商品</h2>
+                </div>
+                <div class="col text-end">
+                    <a th:href="@{/products}" class="text-decoration-none" style="color: var(--primary-color);">
+                        更多 <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+            
+            <div class="row g-4" th:if="${hotProducts != null}">
+                <div class="col-6 col-md-3" th:each="product : ${hotProducts}">
+                    <div class="card product-card h-100">
+                        <div class="position-relative overflow-hidden">
+                            <img th:src="${product.mainImage ?: '/images/product-placeholder.svg'}" 
+                                 class="card-img-top" th:alt="${product.name}"
+                                 th:onerror="this.src='/images/product-placeholder.svg'">
+                            <span class="product-badge badge-hot">热销</span>
+                        </div>
+                        <div class="card-body">
+                            <h6 class="card-title fw-bold" th:text="${product.name}" style="font-size: 0.9rem;">商品名称</h6>
+                            <p class="card-text text-muted small" th:text="${product.subtitle}" style="font-size: 0.8rem;">商品描述</p>
+                            <div class="d-flex align-items-center justify-content-between">
+                                <div>
+                                    <span class="product-price" th:text="'¥' + ${product.showPrice}">¥0</span>
+                                    <span class="product-original-price ms-2" th:if="${product.promotionPrice != null}" 
+                                          th:text="'¥' + ${product.price}">¥0</span>
+                                </div>
+                                <small class="text-muted" th:text="${product.sales + '人付款'}">0人付款</small>
+                            </div>
+                        </div>
+                        <div class="card-footer bg-white border-top-0">
+                            <a th:href="@{/products/{id}(id=${product.id})}" class="btn btn-outline-primary btn-sm w-100">
+                                查看详情
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <section class="container mb-5">
+            <div class="row align-items-center mb-4">
+                <div class="col">
+                    <h2 class="section-title mb-0"><i class="bi bi-star text-warning"></i> 新品上架</h2>
+                </div>
+                <div class="col text-end">
+                    <a th:href="@{/products}" class="text-decoration-none" style="color: var(--primary-color);">
+                        更多 <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+            
+            <div class="row g-4" th:if="${newProducts != null}">
+                <div class="col-6 col-md-3" th:each="product : ${newProducts}">
+                    <div class="card product-card h-100">
+                        <div class="position-relative overflow-hidden">
+                            <img th:src="${product.mainImage ?: '/images/product-placeholder.svg'}" 
+                                 class="card-img-top" th:alt="${product.name}"
+                                 th:onerror="this.src='/images/product-placeholder.svg'">
+                            <span class="product-badge badge-new">新品</span>
+                        </div>
+                        <div class="card-body">
+                            <h6 class="card-title fw-bold" th:text="${product.name}" style="font-size: 0.9rem;">商品名称</h6>
+                            <p class="card-text text-muted small" th:text="${product.subtitle}" style="font-size: 0.8rem;">商品描述</p>
+                            <div class="d-flex align-items-center justify-content-between">
+                                <div>
+                                    <span class="product-price" th:text="'¥' + ${product.showPrice}">¥0</span>
+                                    <span class="product-original-price ms-2" th:if="${product.promotionPrice != null}" 
+                                          th:text="'¥' + ${product.price}">¥0</span>
+                                </div>
+                                <small class="text-muted" th:text="${product.sales + '人付款'}">0人付款</small>
+                            </div>
+                        </div>
+                        <div class="card-footer bg-white border-top-0">
+                            <a th:href="@{/products/{id}(id=${product.id})}" class="btn btn-outline-primary btn-sm w-100">
+                                查看详情
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <section class="container mb-5">
+            <div class="row align-items-center mb-4">
+                <div class="col">
+                    <h2 class="section-title mb-0"><i class="bi bi-trophy text-success"></i> 销量排行</h2>
+                </div>
+            </div>
+            
+            <div class="row g-4" th:if="${topSales != null}">
+                <div class="col-6 col-md-3" th:each="product : ${topSales}">
+                    <div class="card product-card h-100">
+                        <div class="position-relative overflow-hidden">
+                            <img th:src="${product.mainImage ?: '/images/product-placeholder.svg'}" 
+                                 class="card-img-top" th:alt="${product.name}"
+                                 th:onerror="this.src='/images/product-placeholder.svg'">
+                        </div>
+                        <div class="card-body">
+                            <h6 class="card-title fw-bold" th:text="${product.name}" style="font-size: 0.9rem;">商品名称</h6>
+                            <div class="d-flex align-items-center justify-content-between">
+                                <span class="product-price" th:text="'¥' + ${product.showPrice}">¥0</span>
+                                <small class="text-muted" th:text="${product.sales + '人付款'}">0人付款</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+</body>
+</html>
