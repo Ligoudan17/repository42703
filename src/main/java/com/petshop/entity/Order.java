@@ -57,6 +57,21 @@ public class Order {
     @Column(name = "cancel_time")
     private LocalDateTime cancelTime;
 
+    @Column(name = "payment_expire_time")
+    private LocalDateTime paymentExpireTime;
+
+    @Column(name = "refund_time")
+    private LocalDateTime refundTime;
+
+    @Column(name = "refund_amount", precision = 10, scale = 2)
+    private BigDecimal refundAmount;
+
+    @Column(name = "refund_status", columnDefinition = "int default 0")
+    private Integer refundStatus = 0;
+
+    @Column(name = "refund_reason", columnDefinition = "TEXT")
+    private String refundReason;
+
     private String remark;
 
     private LocalDateTime createTime;
